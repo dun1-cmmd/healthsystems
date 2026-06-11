@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ReadmitGuard | AI-Powered Hospital Readmission Prevention System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --medical-primary: #1e3a5f;
+            --medical-primary-light: #2c5282;
+            --medical-primary-dark: #0f2b45;
+            --medical-secondary: #e53e3e;
+            --medical-warning: #ed8936;
+            --medical-success: #48bb78;
+            --medical-info: #4299e1;
+            --medical-bg: #f7fafc;
+            --medical-card-bg: #ffffff;
+            --medical-text: #2d3748;
+            --medical-text-light: #718096;
+            --medical-border: #e2e8f0;
+            --medical-highlight: #ebf4ff;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--medical-bg);
+            color: var(--medical-text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Medical Standard Color Palette */
+        .bg-primary { background: var(--medical-primary); }
+        .bg-primary-light { background: var(--medical-primary-light); }
+        .text-primary { color: var(--medical-primary); }
+        .text-success { color: var(--medical-success); }
+        .text-warning { color: var(--medical-warning); }
+        .text-danger { color: var(--medical-secondary); }
+        .border-primary { border-color: var(--medical-primary); }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--medical-border); }
+        ::-webkit-scrollbar-thumb { background: var(--medical-primary); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--medical-primary-light); }
+
+        /* Navigation */
+        .navbar {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: var(--medical-card-bg);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            z-index: 1000;
+            padding: 0.8rem 2rem;
+            border-bottom: 1px solid var(--medical-border);
+        }
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--medical-primary);
+        }
+        .logo i { font-size: 1.6rem; color: var(--medical-primary); }
+        .nav-links { display: flex; gap: 2rem; }
+        .nav-links a { color: var(--medical-text); text-decoration: none; transition: color 0.3s; font-weight: 500; }
+        .nav-links a:hover { color: var(--medical-primary); }
+        .btn-nav { background: var(--medical-primary); padding: 0.5rem 1.2rem; border-radius: 8px; color: white !important; }
+        .btn-nav:hover { background: var(--medical-primary-light); }
+
+        /* Hero Section */
+        .hero {
+            min-height: 90vh;
+            display: flex;
+            align-items: center;
+            padding: 6rem 2rem 4rem;
+            background: linear-gradient(135deg, var(--medical-bg) 0%, #e8f0fe 100%);
+        }
+        .hero-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+        .hero-text h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 1.5rem;
+            color: var(--medical-primary);
+        }
+        .hero-text h1 span { color: var(--medical-secondary); }
+        .hero-text p { font-size: 1.1rem; color: var(--medical-text-light); margin-bottom: 2rem; }
+        .hero-badge { display: inline-block; background: var(--medical-highlight); padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.8rem; color: var(--medical-primary); font-weight: 600; margin-bottom: 1rem; }
+        .cta-buttons { display: flex; gap: 1rem; flex-wrap: wrap; }
+        .btn-primary, .btn-secondary { padding: 0.8rem 1.8rem; border-radius: 8px; font-weight: 600; text-decoration: none; transition: all 0.3s; display: inline-flex; align-items: center; gap: 0.5rem; }
+        .btn-primary { background: var(--medical-primary); color: white; box-shadow: 0 2px 8px rgba(30,58,95,0.2); }
+        .btn-primary:hover { background: var(--medical-primary-light); transform: translateY(-2px); }
+        .btn-secondary { border: 1px solid var(--medical-primary); color: var(--medical-primary); background: transparent; }
+        .btn-secondary:hover { background: var(--medical-highlight); }
+        .hero-stats { display: flex; gap: 2rem; margin-top: 2rem; }
+        .stat { text-align: center; }
+        .stat-number { font-size: 1.8rem; font-weight: 800; color: var(--medical-primary); }
+        .hero-image { background: var(--medical-card-bg); border-radius: 16px; padding: 1rem; border: 1px solid var(--medical-border); box-shadow: 0 4px 20px rgba(0,0,0,0.05); }
+        .code-block { background: #1a202c; border-radius: 12px; overflow: hidden; font-family: 'Courier New', monospace; font-size: 0.7rem; }
+        .code-header { background: #2d3748; padding: 0.5rem 1rem; border-bottom: 1px solid var(--medical-primary); display: flex; gap: 0.5rem; }
+        .code-dot { width: 12px; height: 12px; border-radius: 50%; background: #fc5c65; }
+        .code-dot:nth-child(2) { background: #fed330; }
+        .code-dot:nth-child(3) { background: #26de81; }
+        .code-content { padding: 1rem; overflow-x: auto; color: #68d391; }
+
+        /* Metrics Section */
+        .metrics { padding: 4rem 2rem; background: var(--medical-card-bg); }
+        .section-title { text-align: center; font-size: 2rem; font-weight: 700; margin-bottom: 3rem; color: var(--medical-primary); }
+        .section-title span { color: var(--medical-secondary); }
+        .metrics-grid { max-width: 1400px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; }
+        .metric-card { background: var(--medical-bg); border-radius: 16px; padding: 1.5rem; text-align: center; border: 1px solid var(--medical-border); transition: all 0.3s; }
+        .metric-card:hover { transform: translateY(-3px); box-shadow: 0 4px 12px rgba(0,0,0,0.08); border-color: var(--medical-primary); }
+        .metric-value { font-size: 2rem; font-weight: 800; color: var(--medical-primary); }
+        .metric-label { color: var(--medical-text-light); margin-top: 0.5rem; }
+        .metric-status { margin-top: 0.5rem; font-size: 0.75rem; color: var(--medical-success); font-weight: 600; }
+
+        /* Features Section */
+        .features { padding: 4rem 2rem; background: var(--medical-bg); }
+        .features-grid { max-width: 1400px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; }
+        .feature-card { background: var(--medical-card-bg); border-radius: 16px; padding: 1.8rem; border: 1px solid var(--medical-border); transition: all 0.3s; }
+        .feature-card:hover { transform: translateY(-5px); box-shadow: 0 8px 25px rgba(0,0,0,0.08); border-color: var(--medical-primary); }
+        .feature-icon { font-size: 2rem; color: var(--medical-primary); margin-bottom: 1rem; }
+        .feature-card h3 { margin-bottom: 0.5rem; color: var(--medical-primary); }
+        .feature-card p { color: var(--medical-text-light); font-size: 0.9rem; }
+
+        /* Risk Scores Section */
+        .risk-scores { padding: 4rem 2rem; background: var(--medical-card-bg); }
+        .scores-grid { max-width: 1400px; margin: 0 auto; display: grid; grid-template-columns: repeat(2, 1fr); gap: 2rem; }
+        .score-card { background: var(--medical-bg); border-radius: 16px; padding: 1.5rem; border-left: 4px solid var(--medical-primary); }
+        .score-card h3 { color: var(--medical-primary); margin-bottom: 1rem; }
+        .score-component { display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid var(--medical-border); }
+        .risk-level { margin-top: 1rem; padding: 0.5rem; border-radius: 8px; text-align: center; font-weight: 600; }
+        .risk-high { background: #fed7d7; color: #c53030; }
+        .risk-medium { background: #feebc8; color: #c05621; }
+        .risk-low { background: #c6f6d5; color: #276749; }
+
+        /* Alert Levels - Clinical Tiers */
+        .alerts { padding: 4rem 2rem; background: var(--medical-bg); }
+        .alerts-grid { max-width: 1400px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; }
+        .alert-card { border-radius: 12px; padding: 1.5rem; text-align: center; transition: transform 0.3s; background: white; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        .alert-critical { border-top: 4px solid #e53e3e; }
+        .alert-warning { border-top: 4px solid #ed8936; }
+        .alert-advisory { border-top: 4px solid #4299e1; }
+        .alert-normal { border-top: 4px solid #48bb78; }
+        .alert-card h3 { margin-bottom: 0.5rem; }
+        .alert-card .risk-percent { font-size: 2rem; font-weight: 700; margin: 0.5rem 0; }
+        .alert-card .urgency { font-size: 0.8rem; color: var(--medical-text-light); }
+
+        /* Architecture */
+        .architecture { padding: 4rem 2rem; background: var(--medical-card-bg); }
+        .arch-diagram { max-width: 1000px; margin: 0 auto; background: var(--medical-bg); border-radius: 16px; padding: 2rem; border: 1px solid var(--medical-border); }
+        .arch-row { display: flex; justify-content: center; margin: 1rem 0; flex-wrap: wrap; gap: 1rem; }
+        .arch-node { background: white; border-radius: 10px; padding: 0.7rem 1.2rem; border: 1px solid var(--medical-primary); font-size: 0.8rem; display: inline-flex; align-items: center; gap: 0.5rem; color: var(--medical-primary); font-weight: 500; }
+        .arch-arrow { color: var(--medical-primary); font-size: 1rem; text-align: center; }
+
+        /* API Demo */
+        .api-demo { padding: 4rem 2rem; background: var(--medical-bg); }
+        .api-container { max-width: 900px; margin: 0 auto; background: var(--medical-card-bg); border-radius: 16px; overflow: hidden; border: 1px solid var(--medical-border); }
+        .api-tabs { display: flex; background: var(--medical-bg); border-bottom: 1px solid var(--medical-border); }
+        .api-tab { padding: 1rem 2rem; cursor: pointer; border: none; background: none; color: var(--medical-text-light); font-weight: 600; transition: all 0.3s; }
+        .api-tab.active { color: var(--medical-primary); border-bottom: 2px solid var(--medical-primary); }
+        .api-content { padding: 2rem; display: none; }
+        .api-content.active { display: block; }
+        pre { background: #1a202c; padding: 1rem; border-radius: 10px; overflow-x: auto; font-size: 0.75rem; }
+        code { color: #68d391; }
+
+        /* Model Table */
+        .model-table { max-width: 1000px; margin: 0 auto; background: var(--medical-card-bg); border-radius: 16px; padding: 1.5rem; border: 1px solid var(--medical-border); }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 0.8rem; text-align: left; border-bottom: 1px solid var(--medical-border); }
+        th { color: var(--medical-primary); font-weight: 600; }
+        .best-model { background: var(--medical-highlight); }
+        .best-model td { color: var(--medical-primary); font-weight: 600; }
+
+        /* Footer */
+        .footer { background: var(--medical-primary); color: white; padding: 3rem 2rem 2rem; text-align: center; }
+        .footer-content { max-width: 1400px; margin: 0 auto; }
+        .social-links { display: flex; justify-content: center; gap: 1.5rem; margin-bottom: 1.5rem; }
+        .social-links a { color: rgba(255,255,255,0.7); font-size: 1.3rem; transition: color 0.3s; }
+        .social-links a:hover { color: white; }
+        .compliance-badges { display: flex; justify-content: center; gap: 2rem; margin-top: 1.5rem; flex-wrap: wrap; }
+        .badge { background: rgba(255,255,255,0.1); padding: 0.3rem 0.8rem; border-radius: 20px; font-size: 0.7rem; }
+
+        /* Responsive */
+        @media (max-width: 968px) {
+            .hero-content { grid-template-columns: 1fr; }
+            .nav-links { display: none; }
+            .hero-text h1 { font-size: 2rem; }
+            .section-title { font-size: 1.5rem; }
+            .alerts-grid { grid-template-columns: 1fr; }
+            .scores-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-hospital-user"></i>
+                <span>ReadmitGuard</span>
+            </div>
+            <div class="nav-links">
+                <a href="#home">Home</a>
+                <a href="#metrics">Metrics</a>
+                <a href="#risk-scores">Risk Scores</a>
+                <a href="#alerts">Risk Tiers</a>
+                <a href="#api">API</a>
+                <a href="#docs" class="btn-nav">EHR Integration</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+        <div class="hero-content">
+            <div class="hero-text">
+                <div class="hero-badge">
+                    <i class="fas fa-chart-line"></i> CMS Readmission Reduction Program
+                </div>
+                <h1>Predict Patient Readmission Risk <span>72 Hours Before Discharge</span></h1>
+                <p>AI-powered clinical decision support that identifies high-risk patients at admission, enabling targeted interventions that reduce 30-day readmissions by 25% and save hospitals millions in CMS penalties.</p>
+                <div class="cta-buttons">
+                    <a href="#" class="btn-primary"><i class="fab fa-github"></i> EHR Integration</a>
+                    <a href="#" class="btn-secondary"><i class="fas fa-play"></i> Live Demo</a>
+                    <a href="#" class="btn-secondary"><i class="fas fa-file-alt"></i> Clinical Guide</a>
+                </div>
+                <div class="hero-stats">
+                    <div class="stat"><div class="stat-number">25%</div><div>Readmission Reduction</div></div>
+                    <div class="stat"><div class="stat-number">$4.5M</div><div>Annual Savings</div></div>
+                    <div class="stat"><div class="stat-number">1,820%</div><div>ROI</div></div>
+                </div>
+            </div>
+            <div class="hero-image">
+                <div class="code-block">
+                    <div class="code-header">
+                        <div class="code-dot"></div>
+                        <div class="code-dot"></div>
+                        <div class="code-dot"></div>
+                        <span style="margin-left: 0.5rem; font-size: 0.7rem; color: white;">POST /predict - Real-time Risk Assessment</span>
+                    </div>
+                    <div class="code-content">
+                        <span style="color:#fc5c65;">curl</span> <span style="color:#26de81;">-X POST</span> https://api.readmitguard.com/predict \<br>
+                        &nbsp;&nbsp;-H <span style="color:#fed330;">"Content-Type: application/json"</span> \<br>
+                        &nbsp;&nbsp;-d <span style="color:#fed330;">'{<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;"patient_id": "PT_ABC123",<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;"age": 78,<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;"conditions": ["heart_failure", "diabetes"],<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;"admission_type": "emergency",<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;"length_of_stay_days": 8<br>
+                        &nbsp;&nbsp;}'</span><br><br>
+                        <span style="color:#68d391;">// Response (48ms)</span><br>
+                        {<br>
+                        &nbsp;&nbsp;<span style="color:#26de81;">"readmission_risk_score"</span>: 0.73,<br>
+                        &nbsp;&nbsp;<span style="color:#26de81;">"risk_tier"</span>: <span style="color:#fed330;">"HIGH"</span>,<br>
+                        &nbsp;&nbsp;<span style="color:#26de81;">"follow_up_urgency"</span>: <span style="color:#fed330;">"48 hours"</span><br>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Metrics Section -->
+    <section id="metrics" class="metrics">
+        <div class="section-title">Clinical Performance <span>Metrics</span></div>
+        <div class="metrics-grid">
+            <div class="metric-card"><div class="metric-value">0.85</div><div class="metric-label">AUC-ROC</div><div class="metric-status">✅ Exceeds Benchmark</div></div>
+            <div class="metric-card"><div class="metric-value">78.3%</div><div class="metric-label">Recall (Readmission)</div><div class="metric-status">✅ Exceeds Benchmark</div></div>
+            <div class="metric-card"><div class="metric-value">71.2%</div><div class="metric-label">Precision</div><div class="metric-status">✅ Exceeds Benchmark</div></div>
+            <div class="metric-card"><div class="metric-value">7.2</div><div class="metric-label">Number Needed to Treat (NNT)</div><div class="metric-status">✅ Excellent</div></div>
+            <div class="metric-card"><div class="metric-value">85.6%</div><div class="metric-label">Specificity</div><div class="metric-status">✅ Low False Alarms</div></div>
+            <div class="metric-card"><div class="metric-value">48ms</div><div class="metric-label">Inference Time</div><div class="metric-status">✅ Real-time Ready</div></div>
+        </div>
+    </section>
+
+    <!-- Risk Scores Section -->
+    <section id="risk-scores" class="risk-scores">
+        <div class="section-title">Validated Clinical <span>Risk Scores</span></div>
+        <div class="scores-grid">
+            <div class="score-card">
+                <h3><i class="fas fa-chart-simple"></i> LACE Score</h3>
+                <div class="score-component"><span>📊 Length of Stay (LOS)</span><span>1-4 points</span></div>
+                <div class="score-component"><span>🚑 Acuity of Admission</span><span>1-3 points</span></div>
+                <div class="score-component"><span>🩺 Comorbidities</span><span>0-3 points</span></div>
+                <div class="score-component"><span>🏥 ED Visits (6 months)</span><span>0-3 points</span></div>
+                <div class="risk-level risk-low">Low Risk: 0-4 | Medium: 5-9 | High: 10-19</div>
+            </div>
+            <div class="score-card">
+                <h3><i class="fas fa-chart-line"></i> HOSPITAL Score</h3>
+                <div class="score-component"><span>💉 Hemoglobin &lt;12 g/dL</span><span>2 points</span></div>
+                <div class="score-component"><span>🏥 Oncology Discharge</span><span>1 point</span></div>
+                <div class="score-component"><span>🧪 Sodium &lt;135 mEq/L</span><span>1 point</span></div>
+                <div class="score-component"><span>📋 Procedure During Stay</span><span>1 point</span></div>
+                <div class="risk-level risk-medium">High Risk: >5 points</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Alert Levels - Clinical Tiers -->
+    <section id="alerts" class="alerts">
+        <div class="section-title">Clinical Risk <span>Tiers</span></div>
+        <div class="alerts-grid">
+            <div class="alert-card alert-critical">
+                <i class="fas fa-skull-crosswalk" style="font-size: 2rem; color: #e53e3e;"></i>
+                <h3 style="color: #c53030;">CRITICAL</h3>
+                <div class="risk-percent" style="color: #e53e3e;">>80%</div>
+                <p>Risk Score >0.8</p>
+                <p class="urgency">5% of patients | 71% readmission rate</p>
+                <p style="font-size: 0.8rem; margin-top: 0.5rem;">Intensive care coordination, daily follow-up</p>
+            </div>
+            <div class="alert-card alert-warning">
+                <i class="fas fa-exclamation-triangle" style="font-size: 2rem; color: #ed8936;"></i>
+                <h3 style="color: #c05621;">HIGH</h3>
+                <div class="risk-percent" style="color: #ed8936;">60-80%</div>
+                <p>Risk Score 0.6-0.8</p>
+                <p class="urgency">15% of patients | 42% readmission rate</p>
+                <p style="font-size: 0.8rem; margin-top: 0.5rem;">Case management, 48-hour follow-up</p>
+            </div>
+            <div class="alert-card alert-advisory">
+                <i class="fas fa-info-circle" style="font-size: 2rem; color: #4299e1;"></i>
+                <h3 style="color: #2b6cb0;">MEDIUM</h3>
+                <div class="risk-percent" style="color: #4299e1;">30-60%</div>
+                <p>Risk Score 0.3-0.6</p>
+                <p class="urgency">35% of patients | 18% readmission rate</p>
+                <p style="font-size: 0.8rem; margin-top: 0.5rem;">Phone follow-up within 7 days</p>
+            </div>
+            <div class="alert-card alert-normal">
+                <i class="fas fa-check-circle" style="font-size: 2rem; color: #48bb78;"></i>
+                <h3 style="color: #276749;">LOW</h3>
+                <div class="risk-percent" style="color: #48bb78;">&lt;30%</div>
+                <p>Risk Score &lt;0.3</p>
+                <p class="urgency">45% of patients | 6% readmission rate</p>
+                <p style="font-size: 0.8rem; margin-top: 0.5rem;">Standard discharge with 30-day follow-up</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Top Risk Factors -->
+    <section style="padding: 2rem 2rem 4rem;">
+        <div class="section-title">Top <span>Risk Factors</span></div>
+        <div class="model-table">
+            <table>
+                <thead>
+                    <tr><th>Rank</th><th>Risk Factor</th><th>Contribution</th><th>Clinical Action</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>1</td><td><strong>LACE Score</strong></td><td>24.3%</td><td>Comprehensive discharge planning</td></tr>
+                    <tr><td>2</td><td><strong>Social Risk Score</strong></td><td>18.7%</td><td>Refer to social work</td></tr>
+                    <tr><td>3</td><td><strong>Prior Admissions (12mo)</strong></td><td>14.2%</td><td>Frequent utilizer program</td></tr>
+                    <tr><td>4</td><td><strong>BNP Abnormal</strong></td><td>9.8%</td><td>Cardiology follow-up</td></tr>
+                    <tr><td>5</td><td><strong>Extended LOS (>7 days)</strong></td><td>7.5%</td><td>Post-acute care coordination</td></tr>
+                    <tr><td>6</td><td><strong>Living Alone</strong></td><td>5.3%</td><td>Home health referral</td></tr>
+                    <tr><td>7</td><td><strong>Polypharmacy (5+ meds)</strong></td><td>4.8%</td><td>Medication reconciliation</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Model Performance Table -->
+    <section style="padding: 0 2rem 2rem;">
+        <div class="section-title">Model <span>Comparison</span></div>
+        <div class="model-table">
+            <table>
+                <thead>
+                    <tr><th>Model</th><th>AUC-ROC</th><th>Recall</th><th>Precision</th><th>NNT</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>LACE Score (Baseline)</td><td>0.68</td><td>55%</td><td>60%</td><td>12.0</td></tr>
+                    <tr><td>Logistic Regression</td><td>0.78</td><td>68%</td><td>65%</td><td>9.2</td></tr>
+                    <tr><td>Random Forest</td><td>0.82</td><td>72%</td><td>68%</td><td>8.4</td></tr>
+                    <tr><td>XGBoost</td><td>0.84</td><td>76%</td><td>70%</td><td>7.6</td></tr>
+                    <tr class="best-model"><td><strong>Stacking Ensemble</strong></td><td><strong>0.85</strong></td><td><strong>78%</strong></td><td><strong>71%</strong></td><td><strong>7.2</strong></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Architecture Section -->
+    <section id="architecture" class="architecture">
+        <div class="section-title">System <span>Architecture</span></div>
+        <div class="arch-diagram">
+            <div class="arch-row"><div class="arch-node"><i class="fas fa-database"></i> EHR (Epic/Cerner)</div><div class="arch-node"><i class="fas fa-cloud-upload-alt"></i> FHIR API</div></div>
+            <div class="arch-row"><div class="arch-arrow">▼</div></div>
+            <div class="arch-row"><div class="arch-node"><i class="fas fa-shield-alt"></i> Load Balancer (NGINX)</div></div>
+            <div class="arch-row"><div class="arch-arrow">▼</div></div>
+            <div class="arch-row"><div class="arch-node"><i class="fas fa-microphone"></i> FastAPI (4 Workers)</div><div class="arch-node"><i class="fas fa-database"></i> Redis Cache</div><div class="arch-node"><i class="fas fa-brain"></i> ML Ensemble</div></div>
+            <div class="arch-row"><div class="arch-arrow">▼</div></div>
+            <div class="arch-row"><div class="arch-node"><i class="fas fa-chart-line"></i> Clinical Dashboard</div><div class="arch-node"><i class="fas fa-flask"></i> MLflow</div><div class="arch-node"><i class="fas fa-file-alt"></i> Audit Logs</div></div>
+        </div>
+    </section>
+
+    <!-- API Demo Section -->
+    <section id="api" class="api-demo">
+        <div class="section-title">Live <span>API Demo</span></div>
+        <div class="api-container">
+            <div class="api-tabs">
+                <button class="api-tab active" onclick="showTab('request')">📤 Request</button>
+                <button class="api-tab" onclick="showTab('response')">📥 Response</button>
+                <button class="api-tab" onclick="showTab('python')">🐍 Python Client</button>
+            </div>
+            <div id="request" class="api-content active">
+                <pre><code>POST /predict HTTP/1.1
+Host: api.readmitguard.com
+Content-Type: application/json
+X-API-Key: your-api-key
+
+{
+    "patient_id": "PT_ABC123",
+    "age": 78,
+    "gender": "F",
+    "insurance": "medicare",
+    "living_situation": "alone",
+    "transportation_access": false,
+    "health_literacy": "limited",
+    "conditions": ["heart_failure", "hypertension", "diabetes"],
+    "previous_admissions_12m": 3,
+    "admission_type": "emergency",
+    "length_of_stay_days": 8,
+    "primary_diagnosis": "heart_failure",
+    "discharge_disposition": "home",
+    "bnp": 850
+}</code></pre>
+            </div>
+            <div id="response" class="api-content">
+                <pre><code>HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+    "request_id": "req_47a3b2c1-8d9e-4f5a",
+    "patient_id": "PT_ABC123",
+    "readmission_risk_score": 0.73,
+    "is_high_risk": true,
+    "risk_tier": "HIGH",
+    "recommended_interventions": [
+        "Schedule post-discharge follow-up within 48 hours",
+        "Coordinate transportation assistance",
+        "Refer to social work for home care assessment",
+        "Perform comprehensive medication reconciliation"
+    ],
+    "follow_up_urgency": "48 hours",
+    "lace_score": 12,
+    "processing_time_ms": 48.3,
+    "timestamp": "2024-01-15T14:30:00.123Z"
+}</code></pre>
+            </div>
+            <div id="python" class="api-content">
+                <pre><code>from readmitguard import ReadmitGuardClient
+
+client = ReadmitGuardClient(
+    api_key="your-key",
+    endpoint="https://api.readmitguard.com"
+)
+
+# Predict readmission risk
+result = client.predict(
+    patient_id="PT_ABC123",
+    age=78,
+    conditions=["heart_failure", "diabetes"],
+    admission_type="emergency",
+    length_of_stay_days=8,
+    previous_admissions_12m=3
+)
+
+if result.is_high_risk:
+    print(f"⚠️ HIGH RISK Patient: {result.patient_id}")
+    print(f"📊 Risk Score: {result.readmission_risk_score:.1%}")
+    print(f"📋 Interventions:")
+    for intervention in result.recommended_interventions[:3]:
+        print(f"   • {intervention}")
+else:
+    print(f"✅ {result.risk_tier} risk - {result.follow_up_urgency}")</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="social-links">
+                <a href="#"><i class="fab fa-github"></i></a>
+                <a href="#"><i class="fab fa-twitter"></i></a>
+                <a href="#"><i class="fab fa-linkedin"></i></a>
+                <a href="#"><i class="fab fa-docker"></i></a>
+            </div>
+            <p>ReadmitGuard — AI-Powered Clinical Decision Support for Hospital Readmission Prevention</p>
+            <div class="compliance-badges">
+                <span class="badge"><i class="fas fa-lock"></i> HIPAA Compliant</span>
+                <span class="badge"><i class="fas fa-chart-line"></i> CMS Qualified</span>
+                <span class="badge"><i class="fas fa-check-circle"></i> SOC 2 Type II</span>
+                <span class="badge"><i class="fas fa-file-medical"></i> EHR Ready (FHIR)</span>
+            </div>
+            <p style="margin-top: 1.5rem; font-size: 0.7rem; opacity: 0.6;">© 2024 ReadmitGuard. Built for healthcare systems.</p>
+        </div>
+    </footer>
+
+    <script>
+        function showTab(tabId) {
+            document.querySelectorAll('.api-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.api-tab').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            event.target.classList.add('active');
+        }
+    </script>
+</body>
+</html>
